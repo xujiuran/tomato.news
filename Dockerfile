@@ -35,6 +35,9 @@ LABEL description="Production-ready lightweight Hono Server for ARM64 VPS"
 
 WORKDIR /app
 
+# Pre-create persistent data directory with non-root ownership before switching user
+RUN mkdir -p /app/data && chown -R node:node /app/data
+
 # Run as non-root user (node) for container security
 USER node
 

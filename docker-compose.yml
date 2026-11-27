@@ -12,7 +12,10 @@ services:
       - PORT=3000
       - HOST=0.0.0.0
       - NODE_ENV=production
+      - DATA_DIR=/app/data
       - ZHIHU_COOKIE=${ZHIHU_COOKIE}
+    volumes:
+      - tomato_news_data:/app/data
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
       interval: 30s
@@ -25,3 +28,6 @@ services:
         limits:
           memory: 256M
           cpus: "1.0"
+
+volumes:
+  tomato_news_data:

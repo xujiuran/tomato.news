@@ -6,7 +6,7 @@ import { prettyJSON } from 'hono/pretty-json';
 import { healthRouter } from './routes/health.js';
 import { apiRouter } from './routes/api.js';
 import { newsRouter } from './routes/news.js';
-import { viewsRouter } from './routes/views.js';
+import { viewsRouter, flushViewsToDisk } from './routes/views.js';
 
 // Load environment variables natively (Node.js 20+)
 if (typeof process.loadEnvFile === 'function') {
@@ -56,7 +56,7 @@ app.notFound((c) => {
       status: 'error',
       code: 404,
       message: `Route not found: [${c.req.method}] ${c.req.path}`,
-      availableRoutes: ['/', '/health', '/api/info', '/api/news/sources'],
+      availableRoutes: ['/', '/health', '/api/info', '/api/news/sources', '/api/views'],
     },
     404
   );
@@ -95,6 +95,7 @@ const server = serve({
 // Graceful Shutdown for Docker
 function shutdown(signal: string) {
   console.log(`\nReceived ${signal}. Gracefully stopping server...`);
+  flushViewsToDisk();
   server.close((err) => {
     if (err) {
       console.error('Error during server close:', err);
